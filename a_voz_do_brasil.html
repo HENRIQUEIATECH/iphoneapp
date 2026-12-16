@@ -2,130 +2,511 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RBA | Soberania Digital</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Playlist RBA</title>
     <style>
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
-        .container {
-            background-color: #000; 
-            color: #fff; 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: center; 
-            align-items: center; 
-            text-align: center; 
-            padding: 40px; 
-            border-top: 10px solid #f1c40f;
+        /* Interface Clean da RBA */
+        body { background: transparent; font-family: -apple-system, sans-serif; color: #084424; margin: 0; padding: 0; }
+        #lista { display: flex; flex-direction: column; width: 100%; }
+        
+        .item { 
+            padding: 16px 15px; 
+            border-bottom: 1px solid rgba(8, 68, 36, 0.08); 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
         }
-        .logo { width: 120px; margin-bottom: 30px; filter: grayscale(100%); opacity: 0.8; }
-        .title { 
-            font-size: 26px; 
-            letter-spacing: 3px; 
-            color: #f1c40f; 
-            margin-bottom: 25px; 
-            text-transform: uppercase;
-            font-weight: 300;
-        }
-        .quote-box { 
-            max-width: 650px; 
-            border-left: 4px solid #f1c40f; 
-            padding-left: 25px; 
-            margin-bottom: 35px;
-            background: rgba(241, 196, 15, 0.05);
-            padding: 20px 25px;
-        }
-        .quote-text { 
-            font-size: 19px; 
-            line-height: 1.7; 
-            text-align: left; 
-            font-style: italic;
-            color: #fdfbf7;
-            margin: 0;
-        }
-        .concept { 
-            font-size: 15px; 
-            margin-bottom: 45px; 
-            color: #aaa; 
-            letter-spacing: 1px;
-        }
-        .btn-free { 
-            background-color: #f1c40f; 
-            color: #000; 
-            padding: 18px 35px; 
-            text-decoration: none; 
-            font-weight: bold; 
-            border-radius: 2px; 
-            text-transform: uppercase;
-            transition: 0.3s;
-            letter-spacing: 1px;
-        }
-        .btn-free:hover { background-color: #fff; transform: scale(1.02); }
-        .footer-note { 
-            margin-top: 70px; 
-            font-size: 10px; 
-            opacity: 0.4; 
-            letter-spacing: 6px; 
-            text-transform: uppercase;
-        }
-        body, html { 
-    margin: 0; 
-    padding: 0; 
-    width: 100%; 
-    min-height: 100vh; /* Mudança aqui: de height para min-height */
-    overflow-x: hidden; /* Trava apenas a lateral */
-    background-color: #000;
-}
 
-.container {
-    background-color: #000; 
-    color: #fff; 
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-    min-height: 100vh; /* Mudança aqui: de height para min-height */
-    display: flex; 
-    flex-direction: column; 
-    justify-content: center; 
-    align-items: center; 
-    text-align: center; 
-    padding: 60px 20px; /* Mais espaço para o respiro */
-    box-sizing: border-box; /* Garante que o padding não quebre o layout */
-    border-top: 10px solid #f1c40f;
-}
+        .item.active { 
+            background-color: rgba(8, 68, 36, 0.05); 
+            font-weight: 700;
+            color: #084424;
+            border-left: 4px solid #084424;
+        }
+
+        .item::after { content: "▶"; font-size: 10px; opacity: 0.3; margin-left: 10px; }
+        .item.active::after { content: "🔊"; opacity: 1; font-size: 12px; }
+        .item:active { background-color: rgba(8, 68, 36, 0.1); }
+        
+        .item span { 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            flex: 1;
+        }
     </style>
 </head>
-<body>
-<div style="
-    background-color: #f8f4dc; 
-    color: #2c3e50; 
-    min-height: 100vh; 
-    display: flex; 
-    justify-content: center; 
-    align-items: flex-start; /* Joga a caixa para o topo */
-    padding: 40px 15px; /* Aumentei o respiro superior para não colar na borda física */
-    font-family: 'Georgia', serif;">
+<body> 
+    <div id="lista"></div>
 
-    <div style="
-        width: 100%; 
-        max-width: 420px; /* Reduzi levemente a largura para ficar mais vertical */
-        background: #f8f4dc; 
-        border: 1px solid rgba(184, 134, 11, 0.15); 
-        padding: 30px 20px; 
-        text-align: center;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-        box-sizing: border-box;">
-       
-        <p style="font-size: 8px; opacity: 0.8; letter-spacing: 3px; text-transform: uppercase; color: #b8860b; margin: 0 0 20px 0;">
-            Conceito Maior: Liberdade
-        </p>
+    <script>
+        // 1. Geração Automática de Datas (Hoje e Ontem)
+        const agora = new Date();
+        const ontem = new Date();
+        ontem.setDate(agora.getDate() - 1);
 
-        <p style="font-size: 14px; line-height: 1.6; color: #4a4a4a; margin: 0; text-align: justify; font-style: italic;">
-            "Nós da IARTIUM, por nossa decisão estratégica e alinhamento aos critérios de <strong>ESG</strong> e <strong>ONU</strong>, nossa arte agora habita apenas o campo aberto. Não aceitamos cercas. Estaremos somente no <strong>Android</strong>, por este estar alinhado com nossa missão e inclusão."
-        </p>
-       
-        <div style="height: 1px; width: 30px; background: #b8860b; margin: 25px auto 0; opacity: 0.2;"></div>
-    </div>
-</div>
-</div>
+        const formatarData = (d) => {
+            const dia = String(d.getDate()).padStart(2, '0');
+            const mes = String(d.getMonth() + 1).padStart(2, '0');
+            return `${dia}/${mes}`;
+        };
+
+        const dataHoje = formatarData(agora);
+        const dataOntem = formatarData(ontem);
+
+        // 2. Sua Lista Completa do Ano
+        const linksDiarios = {
+            "01/01": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+            "31/01": { url: "https://audios.ebc.com.br/radiogov/2026/03/31-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 31/03/2026 21 Horas" },
+                // --- FEVEREIRO ---
+            "01/02": { url: "https://audios.ebc.com.br/radiogov/2026/01/30-01-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/01/2026 Reprise" },
+            "02/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/02-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/02/2026 21 Horas" },
+            "03/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/03-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/02/2026 21 Horas" },
+            "04/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/04-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/02/2026 21 Horas" },
+            "05/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/05-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/02/2026 21 Horas" },
+            "06/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/06-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/02/2026 21 Horas" },
+            "07/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/05-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/02/2026 Reprise" },
+            "08/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/06-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/02/2026 Reprise" },
+            "09/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/09-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/02/2026 21 Horas" },
+            "10/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/10-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/02/2026 21 Horas" },
+            "11/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/11-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/02/2026 21 Horas" },
+            "12/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/12-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/02/2026 21 Horas" },
+            "13/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/13-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/02/2026 21 Horas" },
+            "14/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/12-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/02/2026 Reprise" },
+            "15/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/13-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/02/2026 Reprise" },
+            "16/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/16-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/02/2026 21 Horas" },
+            "17/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/17-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/02/2026 21 Horas" },
+            "18/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/18-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/02/2026 21 Horas" },
+            "18/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/19-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/02/2026 21 Horas" },
+            "20/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/20-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/02/2026 21 Horas" },
+            "21/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/19-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/02/2026 Reprise" },
+            "22/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/20-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/02/2026 Reprise" },
+            "23/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/23-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/02/2026 21 Horas" },
+            "24/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/24-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/02/2026 21 Horas" },
+            "25/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/25-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/02/2026 21 Horas" },
+            "26/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/26-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/02/2026 21 Horas" },
+            "27/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 21 Horas" },
+            "28/02": { url: "https://audios.ebc.com.br/radiogov/2026/02/26-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/02/2026 Reprise" },
+                // --- MARÇO ---
+            "01/03": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+            "31/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/31-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 31/03/2026 21 Horas" },
+                // --- ABRIL ---
+            "01/04": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/04": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+                // --- MAIO ---
+            "01/05": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+            "31/05": { url: "https://audios.ebc.com.br/radiogov/2026/03/31-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 31/03/2026 21 Horas" },
+                // --- JUNHO ---
+            "01/06": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/06": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+                // --- JULHO ---
+            "01/07": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+            "31/07": { url: "https://audios.ebc.com.br/radiogov/2026/03/31-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 31/03/2026 21 Horas" },
+                // --- AGOSTO ---
+            "01/08": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/03": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+            "31/08": { url: "https://audios.ebc.com.br/radiogov/2026/03/31-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 31/03/2026 21 Horas" },
+                // --- SETEMBRO ---
+            "01/09": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/09": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+                // --- OUTUBRO ---
+            "01/10": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+            "31/10": { url: "https://audios.ebc.com.br/radiogov/2026/03/31-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 31/03/2026 21 Horas" },
+                // --- NOVEMBRO ---
+            "01/11": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/02/2026 Reprise" },
+            "02/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/03/2026 21 Horas" },
+            "03/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/03/2026 21 Horas" },
+            "04/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/03/2026 21 Horas" },
+            "05/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 21 Horas" },
+            "06/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 21 Horas" },
+            "07/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/03/2026 Reprise" },
+            "08/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/03/2026 Reprise" },
+            "09/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/03/2026 21 Horas" },
+            "10/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/03/2026 21 Horas" },
+            "11/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/03/2026 21 Horas" },
+            "12/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 21 Horas" },
+            "13/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 21 Horas" },
+            "14/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/03/2026 Reprise" },
+            "15/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/13-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/03/2026 Reprise" },
+            "16/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/16-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/03/2026 21 Horas" },
+            "17/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/03/2026 21 Horas" },
+            "18/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/03/2026 21 Horas" },
+            "19/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 21 Horas" },
+            "20/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 21 Horas" },
+            "21/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/03/2026 Reprise" },
+            "22/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/03/2026 Reprise" },
+            "23/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/03/2026 21 Horas" },
+            "24/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/03/2026 21 Horas" },
+            "25/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/03/2026 21 Horas" },
+            "26/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 21 Horas" },
+            "27/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 21 Horas" },
+            "28/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/03/2026 Reprise" },
+            "29/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/03/2026 Reprise" },
+            "30/11": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/03/2026 21 Horas" },
+                // --- DEZEMBRO ---
+            "01/12": { url: "https://audios.ebc.com.br/radiogov/2026/02/27-02-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 01/12/2026 Reprise" },
+            "02/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/02-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 02/12/2026 21 Horas" },
+            "03/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/03-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 03/12/2026 21 Horas" },
+            "04/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/04-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 04/12/2026 21 Horas" },
+            "05/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 05/12/2026 21 Horas" },
+            "06/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 06/12/2026 21 Horas" },
+            "07/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/05-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 07/12/2026 Reprise" },
+            "08/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/06-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 08/12/2026 Reprise" },
+            "09/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/09-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 09/12/2026 21 Horas" },
+            "10/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/10-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 10/12/2026 21 Horas" },
+            "11/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/11-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 11/12/2026 21 Horas" },
+            "12/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 12/12/2026 21 Horas" },
+            "13/12": { url: "https://audios.ebc.com.br/radiogov/2026/12/13-12-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 13/12/2026 21 Horas" },
+            "14/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/12-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 14/12/2026 Reprise" },
+            "15/12": { url: "https://audios.ebc.com.br/radiogov/2026/12/15-12-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 15/12/2026 Reprise" },
+            "16/12": { url: "https://audios.ebc.com.br/radiogov/2026/12/16-12-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 16/12/2026 21 Horas" },
+            "17/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/17-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 17/12/2026 21 Horas" },
+            "18/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/18-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 18/12/2026 21 Horas" },
+            "19/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/12/2026 21 Horas" },
+            "20/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/12/2026 21 Horas" },
+            "21/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/19-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 19/12/2026 Reprise" },
+            "22/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/20-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 20/12/2026 Reprise" },
+            "23/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/23-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 23/12/2026 21 Horas" },
+            "24/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/24-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 24/12/2026 21 Horas" },
+            "25/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/25-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 25/12/2026 21 Horas" },
+            "26/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/12/2026 21 Horas" },
+            "27/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/12/2026 21 Horas" },
+            "28/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/26-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 26/12/2026 Reprise" },
+            "29/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/27-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 27/12/2026 Reprise" },
+            "30/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/30-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 30/12/2026 21 Horas" },
+            "31/12": { url: "https://audios.ebc.com.br/radiogov/2026/03/31-03-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 31/12/2026 21 Horas" },
+            "19/12": { url: "https://audios.ebc.com.br/radiogov/2026/01/19-01-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 01/01/2027" }
+        };
+
+        // 3. Playlist Fixa (O que fica no final da lista)
+        let tracks = [
+            { url: "https://audios.ebc.com.br/radiogov/2026/01/14-01-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 14/01" },
+            { url: "https://audios.ebc.com.br/radiogov/2026/01/15-01-26-a-voz-do-brasil.mp3", nome: "A Voz do Brasil 15/01" }
+        ];
+
+        // 4. Lógica de Redirecionamento de 2 retornos (Hoje e Ontem)
+        // Adicionamos primeiro o de ontem e depois o de hoje no topo
+        if (linksDiarios[dataOntem]) {
+            tracks.unshift(linksDiarios[dataOntem]);
+        }
+        if (linksDiarios[dataHoje]) {
+            tracks.unshift(linksDiarios[dataHoje]); // O de hoje fica em primeiro
+        }
+
+        let indiceAtual = 0;
+
+        // 5. Renderização e Funções do App
+        const listaDiv = document.getElementById('lista');
+        function renderizarLista() {
+            listaDiv.innerHTML = '';
+            tracks.forEach((track, i) => {
+                const div = document.createElement('div');
+                div.className = i === indiceAtual ? 'item active' : 'item';
+                div.id = 'track-' + i;
+                div.onclick = () => selecionar(i);
+                div.innerHTML = `<span>${track.nome}</span>`;
+                listaDiv.appendChild(div);
+            });
+        }
+
+        function selecionar(index) {
+            indiceAtual = index;
+            renderizarLista();
+            enviarParaOApp();
+        }
+
+        function enviarParaOApp() {
+            const musica = tracks[indiceAtual];
+            if (window.parent) {
+                window.parent.postMessage({
+                    tipo: 'tocar',
+                    url: musica.url,
+                    nome: musica.nome
+                }, '*');
+            }
+        }
+
+        window.addEventListener('message', function(event) {
+            if (event.data === 'next') {
+                selecionar((indiceAtual + 1) % tracks.length);
+            } else if (event.data === 'prev') {
+                selecionar((indiceAtual - 1 + tracks.length) % tracks.length);
+            }
+        });
+
+        renderizarLista();
+        enviarParaOApp();
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+    }
+</script>
 </body>
 </html>
